@@ -59,6 +59,10 @@ The reproducible synthetic interoperability corpus, semantic oracle, adversarial
 | Antigravity derived-log mapping | ✅ | Reference payload based on observed `transcript.jsonl` structures |
 | Native Antigravity session import | ❌ unsupported | TFB cannot create or resume a native session from its reference payload |
 
+## Review a conversion
+
+Start with the bundled synthetic example in the quick start below. Compare the original tool events, the converted ATIF file, and its fidelity report. The [compatibility matrix](docs/COMPATIBILITY.md) identifies supported inputs and known losses. Use synthetic data for a first review and inspect redacted output before sharing it.
+
 ## Quick start
 
 Python 3.11 or newer is required. The package is named `atomicdjt-trajectory-fidelity-bridge` on PyPI, and its primary command is `tfb`.
