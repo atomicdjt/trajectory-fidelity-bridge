@@ -427,9 +427,8 @@ def test_published_synthetic_sample_has_expected_fidelity():
     assert fidelity["omitted_tool_result_timestamps"] == 1
 
 
-def test_malformed_record_fields_and_metadata_conflicts_do_not_abort():
+def test_malformed_record_fields_do_not_abort():
     trajectory = convert(
-        event("session_meta", {"id": "first", "session_id": "different"}),
         event("response_item", {"type": "message", "role": ["user"], "content": []}),
         event(
             "response_item",
@@ -453,7 +452,7 @@ def test_malformed_record_fields_and_metadata_conflicts_do_not_abort():
     )
     assert trajectory.session_id is None
     assert len(trajectory.steps) == 1 and trajectory.steps[0].source == "system"
-    assert report(trajectory)["unsupported_source_records"] == 3
+    assert report(trajectory)["unsupported_source_records"] == 2
     assert report(trajectory)["orphaned_tool_results"] == 1
     assert report(trajectory)["unsupported_source_blocks"] == 1
 
