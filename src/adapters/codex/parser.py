@@ -29,6 +29,10 @@ _CALL_TYPES = frozenset({"function_call", "custom_tool_call"})
 _RESULT_TYPES = frozenset({"function_call_output", "custom_tool_call_output"})
 
 
+class MixedCodexSessionError(ValueError):
+    """A rollout contains distinct session identifiers."""
+
+
 def _label(value: Any) -> str:
     """Keep source-type labels short and avoid inserting arbitrary text in reports."""
     if (
@@ -161,7 +165,8 @@ def parse_codex_jsonl(file_stream: TextIO) -> Trajectory:
     """Read Codex rollout records in source order and attach results by call ID.
 
     Duplicate call IDs are ambiguous: retain the first call, report the later
-    call, and never guess where subsequent results belong. No commands run.
+    call, and never guess where subsequent results belong. Distinct session
+    identifiers abort conversion. No commands run.
     """
     steps: list[Step] = []
     call_steps: dict[str, Step] = {}
@@ -206,10 +211,10 @@ def parse_codex_jsonl(file_stream: TextIO) -> Trajectory:
             sid = ids[0] if ids else None
             if isinstance(sid, str) and sid:
                 if session_id is not None and session_id != sid:
-                    fidelity.count_unsupported_record(
-                        "session_meta (conflicting id)", "unrecognized"
+                    raise MixedCodexSessionError(
+                        "conflicting session identifiers in Codex rollout "
+                        f"at nonblank line {line_number}; refusing mixed-session conversion"
                     )
-                    continue
                 session_id = sid
             if version == "unknown" and isinstance(payload.get("cli_version"), str):
                 version = payload["cli_version"] or "unknown"
