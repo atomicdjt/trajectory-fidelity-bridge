@@ -69,6 +69,38 @@ def test_single_session_preserves_messages_and_results(kind, second_meta):
     assert trajectory.steps[1].observation.results[0].content == "A-only result"
 
 
+@pytest.mark.parametrize("prior", [None, "session-a", "session-b", "session-c"])
+@pytest.mark.parametrize("kind", ["function_call", "custom_tool_call"])
+def test_conflicting_aliases_in_one_record_fail_closed(prior, kind):
+    records = [] if prior is None else [meta(prior)]
+    records.extend(
+        [
+            call("call-a", kind),
+            {
+                "type": "session_meta",
+                "payload": {"id": "session-a", "session_id": "session-b"},
+            },
+            result("call-a", kind, "ambiguous result"),
+        ]
+    )
+    with pytest.raises(ValueError, match="conflicting session identifiers"):
+        convert(records)
+
+
+def test_identical_aliases_remain_supported():
+    trajectory = convert(
+        [
+            {
+                "type": "session_meta",
+                "payload": {"id": "session-a", "session_id": "session-a"},
+            },
+            message("A"),
+        ]
+    )
+    assert trajectory.session_id == "session-a"
+    assert trajectory.steps[0].message == "A"
+
+
 def test_cli_rejects_mixed_rollout_before_writing_output(tmp_path):
     source = tmp_path / "mixed.jsonl"
     source.write_text(

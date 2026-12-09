@@ -204,10 +204,10 @@ def parse_codex_jsonl(file_stream: TextIO) -> Trajectory:
                 if isinstance(payload.get(key), str) and payload.get(key)
             ]
             if len(set(ids)) > 1:
-                fidelity.count_unsupported_record(
-                    "session_meta (conflicting id)", "unrecognized"
+                raise MixedCodexSessionError(
+                    "conflicting session identifiers in Codex rollout "
+                    f"at nonblank line {line_number}; refusing mixed-session conversion"
                 )
-                continue
             sid = ids[0] if ids else None
             if isinstance(sid, str) and sid:
                 if session_id is not None and session_id != sid:
