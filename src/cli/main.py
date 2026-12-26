@@ -5,7 +5,7 @@ from pathlib import Path
 
 from adapters.antigravity.exporter import export_with_report
 from adapters.claude.parser import parse_claude_jsonl
-from adapters.codex.parser import parse_codex_jsonl
+from adapters.codex.parser import MixedCodexSessionError, parse_codex_jsonl
 from security.redact import redact_trajectory
 
 
@@ -233,7 +233,10 @@ def main() -> None:
     observe_parser.set_defaults(func=observe_session)
 
     args = parser.parse_args()
-    args.func(args)
+    try:
+        args.func(args)
+    except MixedCodexSessionError as error:
+        parser.exit(1, f"Error: {error}\n")
 
 
 if __name__ == "__main__":
